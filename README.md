@@ -15,5 +15,5 @@ The file `qchem.py` in the `scripts` folder is a locally modified version of the
 ## Documentation
 
 <div align="center">
-  <img src="./work_flow.png" alt="Workflow for the dynamics simulation" width="500">
+  <img src="./work_flow.png" alt="Workflow for the dynamics simulation" width="700">
 </div>
