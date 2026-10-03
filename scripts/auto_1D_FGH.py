@@ -7,7 +7,10 @@ from ase.optimize import LBFGS
 from ase.constraints import FixAtoms
 import matplotlib.pyplot as plt
 from pyPCET import FGH_1D
-from scipy.integrate import simpson as simps
+try:
+    from scipy.integrate import simps
+except ImportError:
+    from scipy.integrate import simpson as simps
 from pyPCET.units import massH, A2Bohr, eV2Ha, Ha2eV, kB
 from scipy.optimize import curve_fit, linear_sum_assignment
 from scipy.interpolate import splrep, BSpline
