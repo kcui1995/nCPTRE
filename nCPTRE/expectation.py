@@ -100,7 +100,7 @@ class ExpectationValuePrep(BCFCalculatorLinear):
         else:
             # The user may use any frequency array to calculate the spectral density
             # but if the spectral density is used for Redfield equation calculation
-            # we must use the following spectral density
+            # we must use the following frequency
             # otherwise the resulted bcf will lose its periodicity 
             # and a constant baseline will appear in the hft, leading to failure to thermalization
             self.omega_obs_J = np.arange(self.ntimesteps_obs_cf//2)/(self.dt*self.ntimesteps_obs_cf)*2*np.pi
@@ -129,11 +129,8 @@ class ExpectationValuePrep(BCFCalculatorLinear):
 
     def cleanup_observable_spectral_density(self, last=20, lowpass=-1, save=True, filename='{observable_name:s}_spectral_density_clean'):
         # remove the linear baseline in J's
-        # for Jmm(omega), we also discard negative peaks because Jmm(omega) >= 0
         # use the last few entries in the spectrum to fit the linear baseline
         for idx_ijkl in range(self.obs_spectral_density.shape[-1]):
-            idx_ij = idx_ijkl//self.n_unique_elements
-            idx_kl = idx_ijkl%self.n_unique_elements
             new_spectrum = remove_linear_baseline(self.obs_spectral_density[:,idx_ijkl], last)
             self.obs_spectral_density[:,idx_ijkl] = new_spectrum
 
