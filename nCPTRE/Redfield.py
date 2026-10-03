@@ -93,3 +93,31 @@ class RedfieldLiouvillian(object):
         # input density matrix should be in Liouville space
         return -1j*rho*self.adiabatic_energy_gap_Liouville_space + np.matmul(self.Redfield_Liouville_space, rho)
 
+
+def calc_population_flux(nstates, traj_rho_adiabatic, C_mat, system_H, bcf_hft):
+    """
+    This post-analysis function calculates the population flux between each pair of states in the system
+    along a trajectory for the reduced density matrix from a Redfield dynamics simulation
+    """
+    ntimesteps = traj_rho_adiabatic.shape[0]
+    population_flux = np.zeros((ntimesteps, nstates, nstates))
+
+    # construct the S_ab^(mn) tensor
+    S_mnab = np.einsum('am,bn->mnab', C_mat, C_mat)
+    # construct two temperate tensors for the later calculation of contribution of H_SB to the flux
+    X1_tmp = np.einsum('mnklcb,mnab,klbc->mnac', bcf_hft, S_mnab, S_mnab)
+    X2_tmp = np.einsum('nmlkab,klab,mnbc->mnac', bcf_hft.conj(), S_mnab, S_mnab)
+    X_tmp = X1_tmp - X2_tmp
+
+    for i,rho_adiabatic_t in enumerate(traj_rho_adiabatic):
+        # calculate the contribution of H_S to the population flux
+        im_rho_diabatic_t = np.matmul(np.matmul(C.T, rho_adiabatic_t), C).imag
+        population_flux[i] = -2*system_H*im_rho_diabatic_t
+        
+        # calculate the contribution of non-diagonal H_SB to the population flux
+        population_flux[i] -= 2*np.einsum('mnac,ca->mn', X_tmp, rho_adiabatic_t).real
+
+    # population_flux[m,n] is \dot{P}_{n->m}
+    # the first index is the final state the second index is the initial state
+
+    return population_flux
