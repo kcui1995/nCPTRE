@@ -1,7 +1,7 @@
 import numpy as np
 import re
 from ase import Atoms
-from ase.calculators.qchem_norename import QChem
+from ase.calculators.qchem import QChem
 from ase.io import read, write
 from ase.optimize import LBFGS
 from ase.constraints import FixAtoms
@@ -201,10 +201,6 @@ class Auto1DFGH(object):
         irp_min_LEPT = self.E_LEPT.tolist().index(np.nanmin(self.E_LEPT))
         irp_min_CSS = self.E_CSS.tolist().index(np.nanmin(self.E_CSS))
 
-        #self.mu_LES_ref = self.mu_LES[irp_min_LES]
-        #self.mu_LEPT_ref = self.mu_LEPT[irp_min_LEPT]
-        #self.mu_CSS_ref = self.mu_CSS[irp_min_CSS]
-
         # the order is LES, LEPT state, CSS
         self.transition_dipoles_ref = np.array([self.mu_LES[irp_min_LES], self.mu_LEPT[irp_min_LEPT], self.mu_CSS[irp_min_CSS]])
         print(irp_min_LES, irp_min_LEPT, irp_min_CSS)
@@ -276,7 +272,7 @@ class Auto1DFGH(object):
                           CIS_N_Roots=self.nstates_tddft,
                           CIS_triplets='False',
                           RPA='False',
-                          nt=8,
+                          nt=self.nt,
                           CIS_MULLIKEN='True',
                           CIS_AMPL_ANAL='True',
                           save=False)
