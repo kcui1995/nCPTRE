@@ -1,5 +1,8 @@
 import numpy as np
-from scipy.integrate import simps
+try:
+    from scipy.integrate import simps
+except ImportError:
+    from scipy.integrate import simpson as simps
 from scipy.interpolate import interp1d
 from scipy.optimize import curve_fit
 
