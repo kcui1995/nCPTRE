@@ -2,7 +2,7 @@
 Python code for the non-Condon partially polaron transformed Redfield equation dynamics simulation
 
 ## Installation 
-To use this module, simply download the code and add the parent folder to your `$PYTHONPATH` variable.
+To use the `nCPTRE` module, simply download the code and add the parent folder to your `$PYTHONPATH` variable.
 For example
 ```bash
 export PYTHONPATH="[YOUR_INSTALLATION_PATH]/nCPTRE-main":$PYTHONPATH
