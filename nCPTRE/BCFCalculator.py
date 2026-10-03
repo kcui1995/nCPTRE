@@ -151,7 +151,7 @@ class SpectralDensityCalculator(object):
 
     def cleanup_spectral_density(self, last=20, lowpass=-1, save=True, filename='spectral_density_clean'):
         # remove the linear baseline in J's
-        # for Jmm(omega), we also discard negative peaks because Jmm(omega) >= 0
+        # for Jmn,mn(omega), we also discard negative peaks because Jmn,mn(omega) >= 0
         # use the last few entries in the spectrum to fit the linear baseline
         for idx_ijkl in range(self.spectral_density.shape[-1]):
             idx_ij = self.triu_indices_J_flatten[idx_ijkl]//self.n_unique_elements
@@ -339,7 +339,7 @@ class BCFCalculatorExp(SpectralDensityCalculator):
         return self.transformed_reorganization_energy
 
 
-    def rescale_coupling(self, kBT=9.44e-4):
+    def rescale_coupling(self):
         # We calculated the arithmetic mean of the couplings in the Hamiltonian
         # These are not the V_mn used in the theory, but equal to Vmn*w_mn^cl 
         # Since the arithmetic mean will not be used any more after recalculating the spectral density
@@ -350,7 +350,7 @@ class BCFCalculatorExp(SpectralDensityCalculator):
         return self.mean_system_Hamiltonian
 
 
-    def calc_Lambda_matrix(self, kBT=9.44e-4):
+    def calc_Lambda_matrix(self):
         # Lambda matrix is also symmetric, only calculate the upper triangle
         self.Lambda = np.ones(self.n_unique_elements)
         r,c = self.triu_indices_H
@@ -401,8 +401,8 @@ class BCFCalculatorExp(SpectralDensityCalculator):
 
     def calc_transformed_system_Hamiltonian(self, kBT=9.44e-4, save=True, filename='transformed_system_Hamiltonian'):
         self.calc_mean_Hamiltonian(save=False)
-        self.rescale_coupling(kBT)
-        self.calc_Lambda_matrix(kBT)
+        self.rescale_coupling()
+        self.calc_Lambda_matrix()
         self.calc_kappa_matrix(kBT)
         self.transformed_system_Hamiltonian = self.mean_system_Hamiltonian * self.Lambda * self.kappa
 
@@ -460,7 +460,7 @@ class BCFCalculatorExp(SpectralDensityCalculator):
                 bcf_imag = 2*reverse_discrete_fourier_transform(self.spectral_density[:,idx_iikk]*(1-self.weighting_function(self.omega))**2, self.omega, self.t_bcf).imag
                 self.bcf[:,i,i,k,k] = bcf_real + 1j*bcf_imag
 
-        # case 2: i=j, k!=l and i!=j, k=l
+        # case 2: i=j, k!=l or i!=j, k=l
         psi_ikl = np.zeros((len(self.omega), self.nstates, self.nstates, self.nstates))
         for i in range(self.nstates):
             for k in range(self.nstates):
@@ -609,7 +609,7 @@ class BCFCalculatorLinear(SpectralDensityCalculator):
         return self.transformed_reorganization_energy
 
 
-    def calc_Lambda_matrix(self, kBT=9.44e-4):
+    def calc_Lambda_matrix(self):
         # Lambda matrix is also symmetric, only calculate the upper triangle
         self.Lambda = np.ones(self.n_unique_elements)
         r,c = self.triu_indices_H
@@ -656,7 +656,7 @@ class BCFCalculatorLinear(SpectralDensityCalculator):
 
     def calc_transformed_system_Hamiltonian(self, kBT=9.44e-4, save=True, filename='transformed_system_Hamiltonian'):
         self.calc_mean_Hamiltonian(save=False)
-        self.calc_Lambda_matrix(kBT)
+        self.calc_Lambda_matrix()
         self.calc_kappa_matrix(kBT)
         self.transformed_system_Hamiltonian = self.mean_system_Hamiltonian * self.Lambda * self.kappa
 
@@ -696,9 +696,7 @@ class BCFCalculatorLinear(SpectralDensityCalculator):
         # Specifically, C[ij,kl] != C[kl,ij], C[ij,kl] != C[ji,lk]
         # Rather, the bath correlation function has the following symmetry:
         # C[ij,kl](t) = C[lk,ji](-t).conjugate()
-        # This symmetry does not save any computational cost or storage, so it is not used
-        # Our implementation obeys this symmetry within numerical accuracy 
-        # Therefore, we must store all nstates**4 elements of the bath correlation function 
+        # We store all nstates**4 elements of the bath correlation function 
         self.bcf = np.zeros((len(self.t_bcf), self.nstates, self.nstates, self.nstates, self.nstates), dtype=complex)
         
         # case 1: i=j, k=l
@@ -717,7 +715,7 @@ class BCFCalculatorLinear(SpectralDensityCalculator):
                 self.bcf[:,i,i,k,k] = bcf_real + 1j*bcf_imag
 
 
-        # case 2: i=j, k!=l and i!=j, k=l
+        # case 2: i=j, k!=l or i!=j, k=l
         I1_kli = np.zeros((len(self.t_bcf), self.nstates, self.nstates, self.nstates), dtype=complex)
         C1_ikl = np.zeros((len(self.t_bcf), self.nstates, self.nstates, self.nstates), dtype=complex)
         for i in range(self.nstates):
