@@ -45,8 +45,6 @@ class RedfieldLiouvillian(object):
         # calculate the half Fourier transformation of the bath correlation function G[m,n,m'n'](omega)
         # In Redfield theory, we don't need G at every omega value, but only at the adiabatic energy gaps G[m,n,m',n'](omega[a,b])
         # create a rank-6 tensor to store this quantity
-        # Parameter
-        # last (int): use the last x entries to determine and remove a flat baseline in the hft 
 
         # make sure the time series starts from 0
         assert self.t_bcf[0] == 0
