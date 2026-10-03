@@ -182,22 +182,6 @@ LES_proton_wfcs[:,1:,:] *= relative_sign_proton_LES[:,1:,None]
 LEPT_proton_wfcs[:,1:,:] *= relative_sign_proton_LEPT[:,1:,None]
 CSS_proton_wfcs[:,1:,:] *= relative_sign_proton_CSS[:,1:,None]
 
-"""
-import matplotlib.pyplot as plt
-for v in range(5):
-    mask = proton_transition_dipoles_LES[:,v] != 0
-    #plt.plot(np.arange(nframe)[mask], relative_sign_proton_LES[:,v][mask], 'b-')
-    #plt.plot(np.arange(nframe)[mask], relative_sign_proton_LEPT[:,v][mask], 'r-')
-    #plt.plot(np.arange(nframe)[mask], relative_sign_proton_CSS[:,v][mask], '-', color='darkgreen')
-    plt.plot(np.arange(nframe)[mask], (proton_transition_dipoles_LES[:,v]*relative_sign_proton_LES[:,v])[mask], 'b-')
-    plt.plot(np.arange(nframe)[mask], (proton_transition_dipoles_LEPT[:,v]*relative_sign_proton_LEPT[:,v])[mask], 'r-')
-    plt.plot(np.arange(nframe)[mask], (proton_transition_dipoles_CSS[:,v]*relative_sign_proton_CSS[:,v])[mask], '-', color='darkgreen')
-    plt.plot(np.arange(nframe)[mask], np.zeros(nframe)[mask], 'k--')
-    plt.show()
-    plt.clf()
-#exit()
-"""
-
 #====================================================================
 # calculate the proton overlap for each frame
 #====================================================================
@@ -227,31 +211,10 @@ for ii in range(nframe):
     Vel_block = np.block([[np.zeros((nvib,nvib)), Vel_LES_LEPT_block, Vel_LES_CSS_block],
                           [Vel_LES_LEPT_block, np.zeros((nvib,nvib)), Vel_LEPT_CSS_block],
                           [Vel_LES_CSS_block, Vel_LEPT_CSS_block, np.zeros((nvib,nvib))]])
-    #Hamiltonian[ii] = np.diag(excitation_energies[ii]) + Vel_block
     Hamiltonian[ii] = np.diag(excitation_energies[ii]) + proton_overlap_integrals[ii]*Vel_block
 
 print(np.sum(Hamiltonian, axis=0)/(nframe-cnt))
 np.save('Hamiltonian.npy', Hamiltonian)
-"""
-#====================================================================
-# construct system Hamiltonian with Condon approx. for Vel
-#====================================================================
-Hamiltonian_Condon = np.zeros([nframe, nstates, nstates])
-
-for ii in range(nframe):
-    Vel_LES_LEPT_block = np.ones((nvib,nvib))*mean_electronic_coupling[0]
-    Vel_LES_CSS_block = np.ones((nvib,nvib))*mean_electronic_coupling[1]
-    Vel_LEPT_CSS_block = np.ones((nvib,nvib))*mean_electronic_coupling[2]
-
-    Vel_block = np.block([[np.zeros((nvib,nvib)), Vel_LES_LEPT_block, Vel_LES_CSS_block],
-                          [Vel_LES_LEPT_block, np.zeros((nvib,nvib)), Vel_LEPT_CSS_block],
-                          [Vel_LES_CSS_block, Vel_LEPT_CSS_block, np.zeros((nvib,nvib))]])
-    Hamiltonian_Condon[ii] = np.diag(excitation_energies[ii]) + proton_overlap_integrals[ii]*Vel_block
-
-#print(np.sum(Hamiltonian_Condon, axis=0)/(nframe-cnt))
-np.save('Hamiltonian_Condon.npy', Hamiltonian_Condon)
-"""
-
 
 #====================================================================
 # construct proton position matrix
