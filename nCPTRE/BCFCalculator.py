@@ -122,7 +122,7 @@ class SpectralDensityCalculator(object):
         else:
             # The user may use any frequency array to calculate the spectral density
             # but if the spectral density is used for Redfield equation calculation
-            # we must use the following spectral density
+            # we must use the following frequency
             # otherwise the resulted bcf will lose its periodicity 
             # and a constant baseline will appear in the hft, leading to failure to thermalization
             self.omega = np.arange(self.ntimesteps//2)/(self.dt*self.ntimesteps)*2*np.pi
