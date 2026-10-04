@@ -168,7 +168,7 @@ obs_spectral_density = system.cleanup_observable_spectral_density(last=100, lowp
 
 rp_mat = system.calc_zeroth_order_bath_averaged_observable(kBT=kBT)
 ```
-Similar to the system_Hamiltonian, the observable matrix is symmetric and only the upper triangular paer is stored. One can convert it back to a normal matrix via
+Similar to the system_Hamiltonian, the observable matrix is symmetric and only the upper triangular part is stored. One can convert it back to a normal matrix via
 ```python
 from nCPTRE.BCFCalculator import triu2symmetric
 rp_mat = triu2symmetric(rp_mat, system.nstates)
