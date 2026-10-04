@@ -29,6 +29,7 @@ system_Hamiltonian = np.load('Hamiltonian.npy')/Ha2eV
 timesteps = np.load('timesteps.npy')/au2ps
 
 # define the weighting function for partial polaron transformation
+# W(omega) = 1-np.exp(-(omega/omega_c)**exponent)
 weighting_function = WeightingFunction(omega_c=200*wn2Ha, exponent=2)
 
 system = BCFCalculatorLinear(timesteps, system_Hamiltonian, weighting_function, Condon_approx=False)
