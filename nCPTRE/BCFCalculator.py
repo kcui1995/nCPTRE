@@ -15,9 +15,8 @@ class SpectralDensityCalculator(object):
     def __init__(self, timesteps, system_Hamiltonian, Condon_approx=False):
         """
         Input quantities:
-        timesteps (1darray): timesteps where the system Hamiltonian is calculated
-        system_Hamiltonian (2darray): system Hamiltonian calculated at the given time steps, the first dimension is the time and the last two dimensions are the Hamiltonian matrix
-        weighting_function (callable): weighting function used for partial polaron transformation, a callable function that takes exactly one parameter
+        timesteps (1darray): time points corresponding to the snapshots sampled from the classical MD or BOMD simulation.
+        system_Hamiltonian (3darray): system Hamiltonian calculated for the MD snapshots at the specified time points. The first dimension corresponds to the time and the last two dimensions correspond to the Hamiltonian matrix in the diabatic basis.
         Condon_approx (bool): whether include the off-diagaonal system-bath coupling
         !!!NOTE!!! This code uses atomic units for all calculations, all default values and physical equations are given in a.u.
         """
