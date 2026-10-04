@@ -166,8 +166,11 @@ t_obs_cf, obs_cf = system.calc_observable_correlation_function(droplast=250)
 freq_obs_J, obs_spectral_density = system.calc_observable_spectral_density_DFT(kBT=kBT, damping=True, gamma=gamma)
 obs_spectral_density = system.cleanup_observable_spectral_density(last=100, lowpass=350)
 
-from nCPTRE.BCFCalculator import triu2symmetric
 rp_mat = system.calc_zeroth_order_bath_averaged_observable(kBT=kBT)
+```
+Similar to the system_Hamiltonian, the observable matrix is symmetric and only the upper triangular paer is stored. One can convert it back to a normal matrix via
+```python
+from nCPTRE.BCFCalculator import triu2symmetric
 rp_mat = triu2symmetric(rp_mat, system.nstates)
 ```
 
