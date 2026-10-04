@@ -116,6 +116,69 @@ np.save('traj.npy', np.column_stack((t_dyn, traj.reshape(nsteps, -1))))
 ### III. Post-analysis
 #### Expectation value of observable
 
+The `ExpectationValuePrep` class in `nCPTRE.expectation` generates the quantities needed to calculate the expectation value of a general observable in the polaron frame using the framework introduced in Ref. 1. `ExpectationValuePrep` is a subclass of `BCFCalculatorLinear` and integrates the tools to calculate the bath averaged obervable operator in polaron frame in the diabacit basis up to the first-order with respect to the system-bath coupling with Markov approximation. We assume the operator linearly depends on the bath coordinates. 
+
+In addition to the input quantities needed to setup a `BCFCalculatorLinear` object, two other input quantities are needed:
+1. `observable` (3darray): matrix representation of the obserbale in the diabatic basis calculated at the given time steps where the system Hamiltonian is calculated. It has the same shape as the `system_Hamiltonian` used for initializing `BCFCalculatorLinear`.
+2. `observable_name` (string): name of the observable, which will be used to set filenames to save calculated quantities. 
+
+> [!NOTE]
+> This class can only be used when `Condon_approx = False` is set in dynamics simulation. Otherwise, the underlying assumptions are incompatible. When initializing, the `timesteps`, `system_Hamiltonian`, and `weighting_function` parameters must be the same as the ones used in the dynamics simulation. 
+
+
+Using the proton position as an example, 
+```python
+from nCPTRE.expectation import ExpectationValuePrep 
+from nCPTRE.BCFCalculator import WeightingFunction
+
+eV2Ha = 1/27.2114
+Ha2eV = 27.2114
+au2ps = 2.418884326e-17*1e12 #covert atomic unit of time to ps
+eV2wn = 8065.73
+wn2Ha = 1/eV2wn/Ha2eV
+Bohr2A = 0.529177
+
+# load the data from file and convert to atomic unit
+system_Hamiltonian = np.load('Hamiltonian.npy')/Ha2eV
+proton_position = np.load('proton_pos_mat.npy')/Bohr2A
+timesteps = np.load('timesteps.npy')/au2ps
+
+# define the weighting function
+# must be the same as the one used in dynamics simulation
+weighting_function = WeightingFunction(omega_c=200*wn2Ha, exponent=2)
+
+system = ExpectationValuePrep(timesteps, system_Hamiltonian, proton_position, weighting_function, observable_name='rp')
+```
+
+In the current version we only implemented the zeroth order expression for the observable expectation value calculation. The needed quantity is the bath-averaged observable matrix in the dibatic basis. It can be calculated using the following codes:
+```python
+# observable calculation also needs the spectral density
+# since it has already been calculated during the dynamics, read it from file
+freq, spectral_density = system.calc_spectral_density_DFT(read=True, filename='spectral_density_clean')
+
+# calculate the generalized "spectral density" for the observable
+t_obs_cf, obs_cf = system.calc_observable_correlation_function(droplast=250)
+freq_obs_J, obs_spectral_density = system.calc_observable_spectral_density_DFT(kBT=kBT, damping=True, gamma=gamma)
+obs_spectral_density = system.cleanup_observable_spectral_density(last=100, lowpass=350)
+
+rp_mat = system.calc_zeroth_order_bath_averaged_observable(kBT=kBT)
+rp_mat = triu2symmetric(rp_mat, system.nstates)
+```
+
+The time-dependent expectation value of the observable can then be calculated along the saved trajectory of the reduced density matrix obtained from the Redfield dynamics simulation.
+```python
+# read the trajectory and the rotation matrix between the diabatic and adiabatic basis
+data_tmp = np.load('traj.npy')
+t_dyn = data_tmp[:,0].real
+traj = data_tmp[:,1:].reshape((len(t_dyn),nstates,nstates))
+C = np.load('C_mat.npy')
+
+# plot proton position expectation value 
+rp_dyn = np.zeros(len(t_dyn))
+for i,frame in enumerate(traj):
+    rho_diabatic = np.matmul(np.matmul(C.T, frame), C)
+    rp_dyn[i] = np.sum(np.diag(np.matmul(rho_diabatic, rp_mat))).real
+```
 
 #### Population flux
 
@@ -123,7 +186,7 @@ This post-analysis function `calc_population_flux` in `nCPTRE.Redfield` calculat
 1. `nstates` (int): total number of states in the system
 2. `traj_rho_adiabatic` (3darray): a trajectory for the reduced density matrix from a Redfield dynamics simulation, saved after running the Redfield dynamics
 3. `C` (2darray): rotation matrix between diabatic and adiabatic basis, saved from `RedfieldLiouvillian.C`.
-4. `system_H` (2darray): system Hamiltonian in diabatic basis, should be the same as the `system_H` used when setting up the `RedfieldLiouvillian` object.
+4. `system_H` (2darray): system Hamiltonian in diabatic basis, should be the same as the `system_H` used for setting up the `RedfieldLiouvillian` object.
 5. `bcf_hft` (6darray): half Fourier transformation of bcf, saved from `RedfieldLiouvillian.bcf_hft`.
 
 ```python
