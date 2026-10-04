@@ -14,7 +14,7 @@ from nCPTRE.BCFCalculator import coth, triu2symmetric, batch_triu2symmetric
 class ExpectationValuePrep(BCFCalculatorLinear):
     """
     This class integrate the tools to calculate the bath averaged operator in polaron frame in the diabacit basis
-    up to the first-order with respect to the system-bath coupling with Markov approximation
+    perturbatively with respect to the system-bath coupling with Markov approximation
     We assume the operator linearly depends on the bath coordinates. 
     This can be used to calculate the expectation value of the operator together with the reduced density matrix
     However, currently we only implemented the zeroth order expression
