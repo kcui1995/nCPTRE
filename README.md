@@ -5,7 +5,7 @@ Python code for the non-Condon partially polaron transformed Redfield equation d
 To use the `nCPTRE` module, simply download the code and add the parent folder to your `$PYTHONPATH` variable.
 For example
 ```bash
-export PYTHONPATH="[YOUR_INSTALLATION_PATH]/nCPTRE-main":$PYTHONPATH
+export PYTHONPATH="[YOUR_INSTALLATION_PATH]/nCPTRE":$PYTHONPATH
 ```
 
 To use the python scripts in the `scripts` folder for generating input data, you must have the [atomic simulation environment (ASE)](https://ase-lib.org/about.html) and the [pyPCET](https://github.com/shsgroup/pyPCET) installed. 
