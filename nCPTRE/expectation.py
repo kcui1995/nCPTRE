@@ -23,7 +23,7 @@ class ExpectationValuePrep(BCFCalculatorLinear):
         """
         Input quantities:
         timesteps (1darray): timesteps where the system Hamiltonian is calculated
-        observable (3darray): matrix representation of the observale in the diabatic basis calculated at the given time steps, the first dimension is the time and the last two dimensions are the matrix
+        observable (3darray): matrix representation of the observale in the diabatic basis calculated at the given time steps, the first dimension corresponds to the time and the last two dimensions correspond to the matrix
         weighting_function (callable): weighting function used for partial polaron transformation, a callable function that takes exactly one parameter
         !!!NOTE!!! This code uses atomic units for all calculations, all default values and physical equations are given in a.u.
         """
