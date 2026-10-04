@@ -6,7 +6,7 @@ class RedfieldLiouvillian(object):
     def __init__(self, nstates, diabatic_Hamiltonian, t_bcf, bcf, real_hft=False):
         """
         nstates (int): number of states in the Hilbert space
-        diabatic_Hamiltonian (3d array): system Hamiltonian in the diabatic basis
+        diabatic_Hamiltonian (2d array): system Hamiltonian in the diabatic basis
         t_bcf (1d array): time series for bath correlation function
         bcf (5d array): bath correlation function, its shape is ntimesteps, nstates, nstates, nstates, nstates
         """
