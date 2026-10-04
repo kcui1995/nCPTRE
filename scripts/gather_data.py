@@ -92,7 +92,7 @@ np.save('excitation_energies.npy', excitation_energies)
 np.save('electronic_couplings.npy', electronic_couplings) 
 
 #====================================================================
-# Calculate the transition dipole moment for protons from v=0 to other vibronic states for phase matching
+# Calculate the transition dipole moment for protons from LES0 to other vibronic states for phase matching
 # We fisrt make sure that for each frame, LES0, LEPT0, CSS0 wfcs are positive
 #====================================================================
 
