@@ -17,3 +17,111 @@ The file `qchem.py` in the `scripts` folder is a locally modified version of the
 <div align="center">
   <img src="./work_flow.png" alt="Workflow for the dynamics simulation" width="600">
 </div>
+
+The figure above shows a typical work flow for a non-Condon partially polaron transformed Redfield equation dynamics simulation. The `nCPTRE` module provides the functionality for spectral density and bath correlation function calculations, Redfield equation simulations, and post-analysis of observable expectation values and population fluxes (green, blue, and purple boxes). The scripts in the `scripts` folder can be used to perform the calculations in the red box, but they are specifically designed for photoinduced proton-coupled electron and energy transfer processes in the triad (see Ref. 1). 
+
+### I. Calculate the bath correlation function and transformed system Hamiltonian
+
+In `nCPTRE.BCFCalculator` we define two classes for calculating the bath correlation function and transformed system Hamiltonian, `BCFCalculatorLinear` and `BCFCalculatorExp`, which assume that the off-diagonal system-bath coupling is linear and exponential, respectively. Otherwise, the usage of the two classes are the same. The input quantities needed are
+
+1. `timesteps` (1darray): time points corresponding to the snapshots sampled from the classical MD or BOMD simulation.
+2. `system_Hamiltonian` (3darray): system Hamiltonian calculated for the MD snapshots at the specified time points. The first dimension corresponds to the time and the last two dimensions correspond to the Hamiltonian matrix in the diabatic basis.
+3. `weighting_function` (callable): weighting function used for partial polaron transformation, which is a callable function that takes exactly one parameter. By default, `weighting_function = lambda x: 0`, and the polaron transformation will not be applied.
+4. `Condon_approx` (bool): whether to involke the Condon approximation, i.e., whether to include the off-diagaonal system-bath coupling in the calculations. Default=False.
+
+> [!NOTE]
+> This code uses atomic units for all calculations. All default values and physical equations in the code are given in a.u..
+
+
+```python
+from nCPTRE.BCFCalculator import BCFCalculatorLinear
+from nCPTRE.BCFCalculator import WeightingFunction
+
+eV2Ha = 1/27.2114
+Ha2eV = 27.2114
+au2ps = 2.418884326e-17*1e12 #covert atomic unit of time to ps
+eV2wn = 8065.73
+wn2Ha = 1/eV2wn/Ha2eV
+
+# load the data from file and convert to atomic unit
+system_Hamiltonian = np.load('Hamiltonian.npy')/Ha2eV
+timesteps = np.load('timesteps.npy')/au2ps
+
+# define the weighting function for partial polaron transformation
+# W(omega) = 1-np.exp(-(omega/omega_c)**exponent)
+weighting_function = WeightingFunction(omega_c=200*wn2Ha, exponent=2)
+
+system = BCFCalculatorLinear(timesteps, system_Hamiltonian, weighting_function, Condon_approx=False)
+```
+
+The classical bath correlation function, spectral density, transformed system Hamiltonian, and quantum bath correlation function in polaron frame can be calculated using the following functions. 
+```python
+gamma = 20/2/np.pi*wn2Ha # in a.u., corresponds to broading of the spectral density by 20 cm^-1
+kBT = 6.64e-3/Ha2eV # in a.u., T = 77K
+
+t, cf = system.calc_classical_bath_correlation_function(droplast=250)
+freq, spectral_density = system.calc_spectral_density_DFT(kBT=kBT, damping=True, gamma=gamma)
+spectral_density = system.cleanup_spectral_density(last=100, lowpass=350)
+
+system_H = system.calc_transformed_system_Hamiltonian(kBT=kBT)
+bcf = system.calc_transformed_bath_correlation_function_DFT(kBT)
+```
+A few notes to these lines of code: 
+1. The `droplast` parameter in the `calc_classical_bath_correlation_function` function drops the last few entries in the calculated correlation function, because of limited sampling at long time. 
+2. When calculating the spectral density, we applied a damping function `damping_func = np.exp(-gamma*t)` to generate a smooth spectrum. The simulation is insensitive the value of `gamma`.
+3. The `cleanup_spectral_density` function removes a linear baseline from the calculated spectral density and applies a low-pass filter by setting spectral density values with indices greater than `lowpass` to zero, thereby removing high-frequency signals.
+4. These functions automatically save the calculated quantities to `.npy` files. These quantities can be read from file to avoid repetitive calculations. For example (note that the syntax to read the transformed bath correlation function from that used for a direct calculation), 
+```python
+t, cf = system.calc_classical_bath_correlation_function(read=True, filename='xxx')
+freq, spectral_density = system.calc_spectral_density_DFT(read=True, filename='xxx')
+t, bcf = system.calc_transformed_bath_correlation_function_DFT(read=True, filename='xxx')
+```
+
+### II. Redfield equation dynamics simulation
+
+The `RedfieldLiouvillian` class constructs the Liouvillian superoperator for Redfield equation simulations. It takes the following parameters as input
+1. `nstates` (int): total number of states in the system
+2. `system_H` (2darray): system Hamiltonian in diabatic basis, with shape (nstates,nstates)
+3. `t_bcf` (1darray): time points at which the bath correlation function bcf is evaluated
+4. `bcf` (5darray): bath correlation function evaluated at the specified time points. The first dimension corresponds to the time, and last four dimensions correspond to the four-indexed bath correlation function. Its shape is (ntimesteps, nstates, nstates, nstates, nstates). 
+5. `real_hft` (bool): If set to true, only keep the real part of the calculated half Fourier transformation of the bath correlation function. Default=False. 
+
+```python
+from nCPTRE.Redfield import RedfieldLiouvillian
+
+L = RedfieldLiouvillian(nstates, system_H, t, bcf, real_hft=False)
+
+# save the rotation matrix between diabatic and adiabatic basis and the half Fourier transformation of bcf for post-analysis
+C = L.C
+np.save('C_mat.npy', C)
+np.save('bcf_hft.npy', L.bcf_hft)
+```
+
+After setting the initial reduced density matrix of the system in the adiabatic basis, `initial_rho_adiabatic`, the Redfield dynamics simulation can be performed using the following codes. 
+```python
+from nCPTRE.integrator import RK4_propagator
+
+# convert the initial reduced density matrix to Liouville space
+init_rho_ad_Liouville = initial_rho_adiabatic.reshape(nstates*nstates)
+
+dt = 0.5    # in a.u.
+nsteps = 80000
+traj = RK4_propagator(init_rho_ad_Liouville, L, dt=dt, nsteps=nsteps)
+
+# conver back to Hilbert space and save the trajectory
+traj = traj.reshape((nsteps,nstates,nstates))
+t_dyn = dt*np.arange(nsteps)
+np.save('traj.npy', np.column_stack((t_dyn, traj.reshape(nsteps, -1))))
+```
+
+### III. Post-analysis
+#### Expectation value of observable
+
+#### Population flux
+
+## Citation
+If you used this code for your research, please cite the following paper: 
+1. Cui, K.; Hammes-Schiffer, S.; Coherent Dynamics of Competing Photoinduced Proton-Coupled Electron and Energy Transfer. 
+
+## Acknowledgement
+Creation of this github repository was supported by the National Science Foundation Grant No. CHE-2408934.
