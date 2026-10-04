@@ -18,11 +18,11 @@ The file `qchem.py` in the `scripts` folder is a locally modified version of the
   <img src="./work_flow.png" alt="Workflow for the dynamics simulation" width="600">
 </div>
 
-The figure above shows a typical work flow for a non-Condon partially polaron transformed Redfield equation dynamics simulation. The `nCPTRE` module provides the functionality for spectral density and bath correlation function calculations, Redfield equation simulations, and post-analysis of observable expectation values and population fluxes (green, blue, and purple boxes). The scripts in the `scripts` folder can be used to perform the calculations in the red box, but they are specifically designed for photoinduced proton-coupled electron and energy transfer processes in the triad (see Ref. 1). 
+The figure above shows a typical work flow for a non-Condon partially polaron transformed Redfield equation dynamics simulation. The `nCPTRE` module provides the functionality for spectral density and bath correlation function calculations, Redfield equation simulations, and post-analysis of observable expectation values and population fluxes (green, blue, and purple boxes in the figure). The scripts in the `scripts` folder can be used to perform the calculations in the red box, but they are specifically designed for photoinduced proton-coupled electron and energy transfer processes in the triad (see Ref. 1). 
 
 ### I. Calculate the bath correlation function and transformed system Hamiltonian
 
-In `nCPTRE.BCFCalculator` we define two classes for calculating the bath correlation function and transformed system Hamiltonian, `BCFCalculatorLinear` and `BCFCalculatorExp`, which assume that the off-diagonal system-bath coupling is linear and exponential, respectively. Otherwise, the usage of the two classes are the same. The input quantities needed are
+In `nCPTRE.BCFCalculator` we define two classes for calculating the bath correlation function and transformed system Hamiltonian, `BCFCalculatorLinear` and `BCFCalculatorExp`, which assume that the off-diagonal system-bath coupling is linear and exponential, respectively. The usage of the two classes are the same. The input quantities needed are
 
 1. `timesteps` (1darray): time points corresponding to the snapshots sampled from the classical MD or BOMD simulation.
 2. `system_Hamiltonian` (3darray): system Hamiltonian calculated for the MD snapshots at the specified time points. The first dimension corresponds to the time and the last two dimensions correspond to the Hamiltonian matrix in the diabatic basis.
@@ -70,7 +70,7 @@ A few notes to these lines of code:
 1. The `droplast` parameter in the `calc_classical_bath_correlation_function` function drops the last few entries in the calculated correlation function, because of limited sampling at long time. 
 2. When calculating the spectral density, we applied a damping function `damping_func = np.exp(-gamma*t)` to generate a smooth spectrum. The simulation is insensitive the value of `gamma`.
 3. The `cleanup_spectral_density` function removes a linear baseline from the calculated spectral density and applies a low-pass filter by setting spectral density values with indices greater than `lowpass` to zero, thereby removing high-frequency signals.
-4. These functions automatically save the calculated quantities to `.npy` files. These quantities can be read from file to avoid repetitive calculations. For example (note that the syntax to read the transformed bath correlation function from that used for a direct calculation), 
+4. These functions automatically save the calculated quantities to `.npy` files. These quantities can be read from file to avoid repetitive calculations. For example (note that the syntax to read the transformed bath correlation function differs from that used for a direct calculation), 
 ```python
 t, cf = system.calc_classical_bath_correlation_function(read=True, filename='xxx')
 freq, spectral_density = system.calc_spectral_density_DFT(read=True, filename='xxx')
@@ -121,7 +121,7 @@ np.save('traj.npy', np.column_stack((t_dyn, traj.reshape(nsteps, -1))))
 ### III. Post-analysis
 #### Expectation value of observable
 
-The `ExpectationValuePrep` class in `nCPTRE.expectation` generates the quantities needed to calculate the expectation value of a general observable in the polaron frame using the framework introduced in Ref. 1. `ExpectationValuePrep` is a subclass of `BCFCalculatorLinear` and integrates the tools to calculate the bath averaged obervable operator in polaron frame in the diabacit basis up to the first-order with respect to the system-bath coupling with Markov approximation. We assume the operator linearly depends on the bath coordinates. 
+The `ExpectationValuePrep` class in `nCPTRE.expectation` generates the quantities needed to calculate the expectation value of a general observable in the polaron frame using the framework introduced in Ref. 1. `ExpectationValuePrep` is a subclass of `BCFCalculatorLinear` and integrates the tools to calculate the bath averaged obervable operator in polaron frame in the diabacit basis perturbatively with respect to the system-bath coupling with Markov approximation. We assume the operator linearly depends on the bath coordinates. 
 
 In addition to the input quantities needed to setup a `BCFCalculatorLinear` object, two other input quantities are needed:
 1. `observable` (3darray): matrix representation of the obserbale in the diabatic basis calculated at the given time steps where the system Hamiltonian is calculated. It has the same shape as the `system_Hamiltonian` used for initializing `BCFCalculatorLinear`.
@@ -191,7 +191,7 @@ for i,frame in enumerate(traj):
 
 #### Population flux
 
-This post-analysis function `calc_population_flux` in `nCPTRE.Redfield` calculates the population flux between each pair of states in the system along a trajectory for the reduced density matrix from a Redfield dynamics simulation. It takes the following parameters, all of which are saved during the setup of the Redfield dynamics simulation:
+The post-analysis function `calc_population_flux` in `nCPTRE.Redfield` calculates the population flux between each pair of diabatic states in the system along a trajectory for the reduced density matrix from a Redfield dynamics simulation. It takes the following parameters, all of which are saved during the setup of the Redfield dynamics simulation:
 1. `nstates` (int): total number of states in the system
 2. `traj_rho_adiabatic` (3darray): a trajectory for the reduced density matrix from a Redfield dynamics simulation, saved after running the Redfield dynamics
 3. `C` (2darray): rotation matrix between diabatic and adiabatic basis, saved from `RedfieldLiouvillian.C`.
@@ -211,10 +211,11 @@ system_H = np.load('system_Hamiltonian_shifted.npy')
 
 population_flux = calc_population_flux(nstates, traj, C, system_H, bcf_hft)
 ```
+The function returns a series of anti-symmetric matrices for each time step along the trajectory. `population_flux[t,m,n]` is the net population flux from state n to state m at time t. The first index is the final state the second index is the initial state. 
 
 ## Citation
 If you used this code for your research, please cite the following paper: 
-1. Cui, K.; Hammes-Schiffer, S.; Coherent Dynamics of Competing Photoinduced Proton-Coupled Electron and Energy Transfer. 
+1. Cui, K.; Hammes-Schiffer, S.; Coherent Dynamics of Competing Photoinduced Proton-Coupled Electron and Energy Transfer. In Prep. 
 
 ## Acknowledgement
 Creation of this github repository was supported by the National Science Foundation Grant No. CHE-2408934.
