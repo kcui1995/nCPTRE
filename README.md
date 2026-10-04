@@ -76,6 +76,11 @@ t, cf = system.calc_classical_bath_correlation_function(read=True, filename='xxx
 freq, spectral_density = system.calc_spectral_density_DFT(read=True, filename='xxx')
 t, bcf = system.calc_transformed_bath_correlation_function_DFT(read=True, filename='xxx')
 ```
+5. Because the system Hamiltonian is symmetric, we only store the upper triangular matrix of the Hamiltonian. One can convert it back to a normal matrix via
+```python
+from nCPTRE.BCFCalculator import triu2symmetric
+system_H = triu2symmetric(system_H, system.nstates)
+```
 
 ### II. Redfield equation dynamics simulation
 
