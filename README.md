@@ -108,8 +108,7 @@ dt = 0.5    # in a.u.
 nsteps = 80000
 traj = RK4_propagator(init_rho_ad_Liouville, L, dt=dt, nsteps=nsteps)
 
-# conver back to Hilbert space and save the trajectory
-traj = traj.reshape((nsteps,nstates,nstates))
+# save the trajectory
 t_dyn = dt*np.arange(nsteps)
 np.save('traj.npy', np.column_stack((t_dyn, traj.reshape(nsteps, -1))))
 ```
@@ -117,7 +116,29 @@ np.save('traj.npy', np.column_stack((t_dyn, traj.reshape(nsteps, -1))))
 ### III. Post-analysis
 #### Expectation value of observable
 
+
 #### Population flux
+
+This post-analysis function `calc_population_flux` in `nCPTRE.Redfield` calculates the population flux between each pair of states in the system along a trajectory for the reduced density matrix from a Redfield dynamics simulation. It takes the following parameters, all of which are saved during the setup of the Redfield dynamics simulation:
+1. `nstates` (int): total number of states in the system
+2. `traj_rho_adiabatic` (3darray): a trajectory for the reduced density matrix from a Redfield dynamics simulation, saved after running the Redfield dynamics
+3. `C` (2darray): rotation matrix between diabatic and adiabatic basis, saved from `RedfieldLiouvillian.C`.
+4. `system_H` (2darray): system Hamiltonian in diabatic basis, should be the same as the `system_H` used when setting up the `RedfieldLiouvillian` object.
+5. `bcf_hft` (6darray): half Fourier transformation of bcf, saved from `RedfieldLiouvillian.bcf_hft`.
+
+```python
+from nCPTRE.Redfield import calc_population_flux
+
+# load the required data from corresponding files
+bcf_hft = np.load('bcf_hft.npy')
+C = np.load('C_mat.npy')
+data_tmp = np.load('traj.npy')
+t_dyn = data_tmp[:,0].real
+traj = data_tmp[:,1:].reshape((len(t_dyn),nstates,nstates))
+system_H = np.load('system_Hamiltonian_shifted.npy')
+
+population_flux = calc_population_flux(nstates, traj, C, system_H, bcf_hft)
+```
 
 ## Citation
 If you used this code for your research, please cite the following paper: 
