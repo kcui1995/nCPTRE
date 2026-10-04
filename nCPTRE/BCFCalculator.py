@@ -16,8 +16,9 @@ class SpectralDensityCalculator(object):
         """
         Input quantities:
         timesteps (1darray): time points corresponding to the snapshots sampled from the classical MD or BOMD simulation.
-        system_Hamiltonian (3darray): system Hamiltonian calculated for the MD snapshots at the specified time points. The first dimension corresponds to the time and the last two dimensions correspond to the Hamiltonian matrix in the diabatic basis.
-        Condon_approx (bool): whether include the off-diagaonal system-bath coupling
+        system_Hamiltonian (3darray): system Hamiltonian calculated for the MD snapshots at the specified time points. 
+                                      The first dimension corresponds to the time and the last two dimensions correspond to the Hamiltonian matrix in the diabatic basis.
+        Condon_approx (bool): whether include the off-diagaonal system-bath coupling.
         !!!NOTE!!! This code uses atomic units for all calculations, all default values and physical equations are given in a.u.
         """
         assert len(timesteps) == system_Hamiltonian.shape[0]
