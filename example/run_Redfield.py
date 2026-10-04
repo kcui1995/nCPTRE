@@ -103,7 +103,7 @@ initial_rho_diabatic[0,0] = 1
 initial_rho_adiabatic = np.matmul(np.matmul(C, initial_rho_diabatic), C.T)
 init_rho_ad_Liouville = initial_rho_adiabatic.reshape(nstates*nstates)
 
-dt = 0.5
+dt = 0.5    # in a.u.
 nsteps = 80000
 traj = RK4_propagator(init_rho_ad_Liouville, L, dt=dt, nsteps=nsteps)
 traj = traj.reshape((nsteps,nstates,nstates))
