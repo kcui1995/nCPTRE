@@ -216,6 +216,3 @@ The function returns a series of anti-symmetric matrices for each time step alon
 ## Citation
 If you used this code for your research, please cite the following paper: 
 1. Cui, K.; Hammes-Schiffer, S.; Coherent Dynamics of Competing Photoinduced Proton-Coupled Electron and Energy Transfer. Submitted. 
-
-## Acknowledgement
-Creation of this github repository was supported by the National Science Foundation Grant No. CHE-2408934.
