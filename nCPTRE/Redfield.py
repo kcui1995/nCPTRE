@@ -66,7 +66,7 @@ class RedfieldLiouvillian(object):
             dens_omega_positive = np.arange(ntimesteps//2)/(ntimesteps*dt)*2*np.pi
             dens_omega = np.concatenate([-dens_omega_positive[::-1], dens_omega_positive[1:]], axis=0)
 
-            self.bcf_hft_dens_omega = np.zeros((len(dens_omega), self.nstates, self.nstates, self.nstates, self.nstates), dtype=complex)
+            bcf_hft_dens_omega = np.zeros((len(dens_omega), self.nstates, self.nstates, self.nstates, self.nstates), dtype=complex)
             for m in range(self.nstates):
                 for n in range(self.nstates):
                     for r in range(self.nstates):
