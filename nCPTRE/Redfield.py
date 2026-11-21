@@ -3,7 +3,7 @@ from scipy.interpolate import interp1d
 from nCPTRE.BCFCalculator import discrete_fourier_transform, reverse_discrete_fourier_transform
 
 class RedfieldLiouvillian(object):
-    def __init__(self, nstates, diabatic_Hamiltonian, t_bcf, bcf, real_hft=False):
+    def __init__(self, nstates, diabatic_Hamiltonian, t_bcf, bcf, real_hft=False, save_bcf_hft=False, read_bcf_hft=False):
         """
         nstates (int): number of states in the Hilbert space
         diabatic_Hamiltonian (2d array): system Hamiltonian in the diabatic basis
@@ -15,6 +15,9 @@ class RedfieldLiouvillian(object):
         self.t_bcf = t_bcf
         self.bcf = bcf
         self.real_hft = real_hft
+
+        self.save_bcf_hft = save_bcf_hft
+        self.read_bcf_hft = read_bcf_hft
 
         self.diagonalize_diabatic_Hamiltonian()
         self.calc_Redfield_tensor()
@@ -46,22 +49,41 @@ class RedfieldLiouvillian(object):
         # In Redfield theory, we don't need G at every omega value, but only at the adiabatic energy gaps G[m,n,m',n'](omega[a,b])
         # create a rank-6 tensor to store this quantity
 
-        # make sure the time series starts from 0
-        assert self.t_bcf[0] == 0
-        dt = self.t_bcf[1]-self.t_bcf[0]
-        ntimesteps = len(self.t_bcf)
-        dens_omega_positive = np.arange(ntimesteps//2)/(ntimesteps*dt)*2*np.pi
-        dens_omega = np.concatenate([-dens_omega_positive[::-1], dens_omega_positive[1:]], axis=0)
+        # However, in certain cases, we need to propagate the dynamics multiple times with only changes in the system Hamiltonian
+        # e.g., with shifted the energies of the states
+        # In these cases, it would be beneficial to store the calculated G[m,n,m'n'](omega) on a dense frequency grid to avoid repetitive calculation
+
+        if read_bcf_hft == True:
+            data = np.load('bcf_hft_dense_omega.npy')
+            dens_omega = data[:,0]
+            bcf_hft_dens_omega = data[:,1:].reshape(data.shape[0], self.nstates, self.nstates, self.nstates, self.nstates)
+
+        else:
+            # make sure the time series starts from 0
+            assert self.t_bcf[0] == 0
+            dt = self.t_bcf[1]-self.t_bcf[0]
+            ntimesteps = len(self.t_bcf)
+            dens_omega_positive = np.arange(ntimesteps//2)/(ntimesteps*dt)*2*np.pi
+            dens_omega = np.concatenate([-dens_omega_positive[::-1], dens_omega_positive[1:]], axis=0)
+
+            self.bcf_hft_dens_omega = np.zeros((len(dens_omega), self.nstates, self.nstates, self.nstates, self.nstates), dtype=complex)
+            for m in range(self.nstates):
+                for n in range(self.nstates):
+                    for r in range(self.nstates):
+                        for s in range(self.nstates):                            
+                            bcf_hft_dens_omega[:,m,n,r,s] = discrete_fourier_transform(self.bcf[:,m,n,r,s], self.t_bcf, dens_omega)
+
+            if save_bcf_hft == True:
+                np.save('bcf_hft_dense_omega.npy', np.column_stack(dens_omega, bcf_hft_dens_omega.reshape(len(dens_omega),-1)))
 
         omega = self.adiabatic_energy_gap_Liouville_space
         self.bcf_hft = np.zeros((self.nstates, self.nstates, self.nstates, self.nstates, len(omega)), dtype=complex)
         for m in range(self.nstates):
             for n in range(self.nstates):
                 for r in range(self.nstates):
-                    for s in range(self.nstates):
-                        bcf_hft_tmp = discrete_fourier_transform(self.bcf[:,m,n,r,s], self.t_bcf, dens_omega)
-                        bcf_hft_re_func = interp1d(dens_omega, bcf_hft_tmp.real, fill_value='extrapolate')
-                        bcf_hft_im_func = interp1d(dens_omega, bcf_hft_tmp.imag, fill_value='extrapolate')
+                    for s in range(self.nstates):   
+                        bcf_hft_re_func = interp1d(dens_omega, bcf_hft_dens_omega[:,m,n,r,s].real, fill_value='extrapolate')
+                        bcf_hft_im_func = interp1d(dens_omega, bcf_hft_dens_omega[:,m,n,r,s].imag, fill_value='extrapolate')
                         self.bcf_hft[m,n,r,s] = bcf_hft_re_func(omega) + 1j*bcf_hft_im_func(omega)
 
         self.bcf_hft = self.bcf_hft.reshape((self.nstates, self.nstates, self.nstates, self.nstates, self.nstates, self.nstates))
