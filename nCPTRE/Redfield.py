@@ -53,7 +53,7 @@ class RedfieldLiouvillian(object):
         # e.g., with shifted the energies of the states
         # In these cases, it would be beneficial to store the calculated G[m,n,m'n'](omega) on a dense frequency grid to avoid repetitive calculation
 
-        if read_bcf_hft == True:
+        if self.read_bcf_hft == True:
             data = np.load('bcf_hft_dense_omega.npy')
             dens_omega = data[:,0]
             bcf_hft_dens_omega = data[:,1:].reshape(data.shape[0], self.nstates, self.nstates, self.nstates, self.nstates)
@@ -73,7 +73,7 @@ class RedfieldLiouvillian(object):
                         for s in range(self.nstates):                            
                             bcf_hft_dens_omega[:,m,n,r,s] = discrete_fourier_transform(self.bcf[:,m,n,r,s], self.t_bcf, dens_omega)
 
-            if save_bcf_hft == True:
+            if self.save_bcf_hft == True:
                 np.save('bcf_hft_dense_omega.npy', np.column_stack(dens_omega, bcf_hft_dens_omega.reshape(len(dens_omega),-1)))
 
         omega = self.adiabatic_energy_gap_Liouville_space
