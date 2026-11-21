@@ -74,7 +74,7 @@ class RedfieldLiouvillian(object):
                             bcf_hft_dens_omega[:,m,n,r,s] = discrete_fourier_transform(self.bcf[:,m,n,r,s], self.t_bcf, dens_omega)
 
             if self.save_bcf_hft == True:
-                np.save('bcf_hft_dense_omega.npy', np.column_stack(dens_omega, bcf_hft_dens_omega.reshape(len(dens_omega),-1)))
+                np.save('bcf_hft_dense_omega.npy', np.column_stack((dens_omega, bcf_hft_dens_omega.reshape(len(dens_omega),-1))))
 
         omega = self.adiabatic_energy_gap_Liouville_space
         self.bcf_hft = np.zeros((self.nstates, self.nstates, self.nstates, self.nstates, len(omega)), dtype=complex)
