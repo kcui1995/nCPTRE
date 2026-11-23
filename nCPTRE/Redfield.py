@@ -3,7 +3,7 @@ from scipy.interpolate import interp1d
 from nCPTRE.BCFCalculator import discrete_fourier_transform, reverse_discrete_fourier_transform
 
 class RedfieldLiouvillian(object):
-    def __init__(self, nstates, diabatic_Hamiltonian, t_bcf, bcf, real_hft=False, save_bcf_hft=False, read_bcf_hft=False):
+    def __init__(self, nstates, diabatic_Hamiltonian, t_bcf, bcf, real_hft=False, save_bcf_hft=False, read_bcf_hft=False, filename='bcf_hft_dense_omega'):
         """
         nstates (int): number of states in the Hilbert space
         diabatic_Hamiltonian (2d array): system Hamiltonian in the diabatic basis
@@ -18,6 +18,7 @@ class RedfieldLiouvillian(object):
 
         self.save_bcf_hft = save_bcf_hft
         self.read_bcf_hft = read_bcf_hft
+        self.filename = filename
 
         self.diagonalize_diabatic_Hamiltonian()
         self.calc_Redfield_tensor()
@@ -54,7 +55,7 @@ class RedfieldLiouvillian(object):
         # In these cases, it would be beneficial to store the calculated G[m,n,m'n'](omega) on a dense frequency grid to avoid repetitive calculation
 
         if self.read_bcf_hft == True:
-            data = np.load('bcf_hft_dense_omega.npy')
+            data = np.load(f'{self.filename:s}.npy')
             dens_omega = data[:,0]
             bcf_hft_dens_omega = data[:,1:].reshape(data.shape[0], self.nstates, self.nstates, self.nstates, self.nstates)
 
@@ -74,7 +75,7 @@ class RedfieldLiouvillian(object):
                             bcf_hft_dens_omega[:,m,n,r,s] = discrete_fourier_transform(self.bcf[:,m,n,r,s], self.t_bcf, dens_omega)
 
             if self.save_bcf_hft == True:
-                np.save('bcf_hft_dense_omega.npy', np.column_stack((dens_omega, bcf_hft_dens_omega.reshape(len(dens_omega),-1))))
+                np.save(f'{self.filename:s}.npy', np.column_stack((dens_omega, bcf_hft_dens_omega.reshape(len(dens_omega),-1))))
 
         omega = self.adiabatic_energy_gap_Liouville_space
         self.bcf_hft = np.zeros((self.nstates, self.nstates, self.nstates, self.nstates, len(omega)), dtype=complex)
