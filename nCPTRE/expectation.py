@@ -19,7 +19,7 @@ class ExpectationValuePrep(BCFCalculatorLinear):
     This can be used to calculate the expectation value of the operator together with the reduced density matrix
     However, currently we only implemented the zeroth order expression
     """
-    def __init__(self, timesteps, system_Hamiltonian, observable, weighting_function=None, observable_name='observable'):
+    def __init__(self, timesteps, system_Hamiltonian, observable, weighting_function=None, observable_name='observable', Condon_approx=False):
         """
         Input quantities:
         timesteps (1darray): timesteps where the system Hamiltonian is calculated
@@ -27,7 +27,7 @@ class ExpectationValuePrep(BCFCalculatorLinear):
         weighting_function (callable): weighting function used for partial polaron transformation, a callable function that takes exactly one parameter
         !!!NOTE!!! This code uses atomic units for all calculations, all default values and physical equations are given in a.u.
         """
-        super().__init__(timesteps, system_Hamiltonian, weighting_function=weighting_function, Condon_approx=False)
+        super().__init__(timesteps, system_Hamiltonian, weighting_function=weighting_function, Condon_approx=Condon_approx)
         self.t_original = timesteps
         self.ntimesteps_original = len(self.t_original)
 
