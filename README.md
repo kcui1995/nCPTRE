@@ -213,6 +213,13 @@ population_flux = calc_population_flux(nstates, traj, C, system_H, bcf_hft)
 ```
 The function returns a series of anti-symmetric matrices for each time step along the trajectory. `population_flux[t,m,n]` is the net population flux from state n to state m at time t. The first index is the final state the second index is the initial state. 
 
+### Non-Markovian extension
+
+The Redfield equation uses Markov approximation, which may become invalid when the system's dynamics is faster than the bath relaxation. Non-Markovian dynamics can be simulated using the Redfield theory with frozen mode (Redfield-FM) method, without changing the core `nCPTRE` code. The folder `Redfield-FM` contains scripts to perform the non-Markovian simulation. One should first run `prep_Redfield-FM.py` to calculate the spectral densities for frozen and non-frozen modes and the bath correlation functions, followed by running `sample_frozen_mode.py` to sample the coordinates of frozen modes from Wigner distribution. Then the dynamics can be simulated by running the `run_Redfield.py` script in the subfolders created in the previous step. Finally, the results should be averaged over the sampled frozen mode coordinates. 
+
+> [!NOTE]
+> Occasionally, for certain sampled frozen mode coordinates, the dynamics may not be stable (i.e., population of individual states becomes larger than 1 or smaller than 0, or movement of the proton position expectation value becomes unphysical). Such unstable instances should be excluded from the ensemble average. 
+
 ## Citation
 If you used this code for your research, please cite the following paper: 
 1. Cui, K.; Hammes-Schiffer, S.; Coherent Dynamics of Competing Photoinduced Proton-Coupled Electron and Energy Transfer. *J. Chem. Phys.* **2026**, In Press 
