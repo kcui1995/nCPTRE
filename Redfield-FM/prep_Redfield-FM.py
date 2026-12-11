@@ -54,16 +54,6 @@ system.spectral_density = spectral_density_nonfrozen
 np.save('spectral_density_frozen.npy', spectral_density_frozen)
 np.save('spectral_density_nonfrozen.npy', spectral_density_nonfrozen)
 
-"""
-for idx_ijkl in range(system.spectral_density.shape[-1]):
-    idx_ij = system.triu_indices_J_flatten[idx_ijkl]//system.n_unique_elements
-    idx_kl = system.triu_indices_J_flatten[idx_ijkl]%system.n_unique_elements
-
-    if idx_ij == idx_kl:
-        plt.plot(freq/wn2Ha, spectral_density_frozen[:,idx_ijkl])
-        plt.xlim(0,500)
-        plt.show()
-"""
 
 system_H = system.calc_transformed_system_Hamiltonian(kBT=kBT, save=False)
 system_H = triu2symmetric(system_H, system.nstates)
