@@ -216,8 +216,6 @@ def Wigner_stddev(freq, kBT):
 
 print(Wigner_stddev(omega_alpha, kBT))
 
-# create 20 folders, each of them contains 250 trajs
-# this is just for organizing the files
 
 system_H_q0 = np.load("system_Hamiltonian_shifted_qfrozen0.npy")
 rp_mat_q0 = np.load("zeroth_order_bath_averaged_rp_qfrozen0.npy")
@@ -225,6 +223,8 @@ kappa = np.load("kappa.npy")
 Lambda = np.load("Lambda.npy")
 rp_Lambda = np.load("rp_Lambda.npy")
 
+# create 50 folders, each of them contains 100 trajs
+# this is just for organizing the files
 
 # although the 7cm-1 peak is needed to fit some spectral densities, this is not a physical frequency for the triad
 # when generating samples, ignore this peak
